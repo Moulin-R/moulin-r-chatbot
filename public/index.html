@@ -618,6 +618,13 @@ const renderLinks = (text) => {
     if (last < temp.length) parts.push(temp.slice(last));
     return parts.length > 0 ? parts : text;
   };
+  // **文字** を太字で表示する（対になっていない ** は取り除く）
+  const renderRich = (text) =>
+    text.split(/\*\*(.+?)\*\*/g).map((seg, i) =>
+      i % 2 === 1
+        ? <strong key={i} style={{ fontWeight: 700 }}>{renderLinks(seg)}</strong>
+        : <span key={i}>{renderLinks(seg.replace(/\*\*/g, ""))}</span>
+    );
  const renderContent = (text) => {
     const parts = text.split("\n");
     return parts.map((line, i) => (
@@ -634,12 +641,12 @@ const renderLinks = (text) => {
       <span style={styles.botBubbleText}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
           <RenaAvatar size={42} />
-         <span>{renderLinks(parts[0])}</span>
+         <span>{renderRich(parts[0])}</span>
         </span>
         {parts.length > 1 && <br />}
         {parts.slice(1).map((line, i) => (
   <span key={i}>
-    {renderLinks(line)}
+    {renderRich(line)}
     {i < parts.length - 2 && <br />}
   </span>
 ))}
